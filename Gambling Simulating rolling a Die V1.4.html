@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnival Game Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            margin-top: 0;
+            text-align: center;
+            color: #1a1a1a;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .setup-panel {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            flex: 1;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .checkbox-group {
+            display: flex;
+            justify-content: space-between;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .checkbox-group input {
+            margin-right: 4px;
+        }
+        
+        /* Stats Panel */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .stat-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #bbdefb;
+        }
+        .stat-box.bankroll {
+            background: #fff3e0;
+            border-color: #ffe0b2;
+            grid-column: span 2;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1976d2;
+            margin-top: 5px;
+        }
+        .bankroll .stat-value {
+            color: #f57c00;
+            font-size: 2rem;
+        }
+
+        /* Tally Panel */
+        .tally-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            text-align: center;
+        }
+        .tally-box {
+            background: #fff;
+            padding: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+        .tally-label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #555;
+        }
+        .tally-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-top: 2px;
+        }
+        
+        /* Play Area */
+        .play-area {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .die-display {
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border: 3px solid #333;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        .die-rolling {
+            animation: shake 0.3s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(15deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .message {
+            font-size: 1.1rem;
+            font-weight: bold;
+            min-height: 24px;
+            margin-bottom: 20px;
+        }
+        .win-text { color: #2e7d32; }
+        .lose-text { color: #c62828; }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            flex: 2;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #9ac3f0;
+            cursor: not-allowed;
+        }
+        .btn-reset {
+            flex: 1;
+            background-color: #6c757d;
+        }
+        .btn-reset:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Carnival Simulator</h2>
+
+    <div class="setup-panel">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fee">Admission Fee (Points)</label>
+                <input type="number" id="fee" value="2" min="0" step="0.5">
+            </div>
+            <div class="form-group">
+                <label for="prize">Prize Payout (Points)</label>
+                <input type="number" id="prize" value="6" min="0" step="0.5">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Winning Numbers (Select to win)</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" class="win-num" value="1"> 1</label>
+                <label><input type="checkbox" class="win-num" value="2"> 2</label>
+                <label><input type="checkbox" class="win-num" value="3"> 3</label>
+                <label><input type="checkbox" class="win-num" value="4"> 4</label>
+                <label><input type="checkbox" class="win-num" value="5"> 5</label>
+                <label><input type="checkbox" class="win-num" value="6" checked> 6</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box bankroll">
+            <div class="stat-label">Current Bankroll</div>
+            <div class="stat-value" id="bankrollDisplay">100.00</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Total Rolls</div>
+            <div class="stat-value" id="rollsDisplay" style="color:#333;">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Net Profit</div>
+            <div class="stat-value" id="profitDisplay" style="color:#333;">0.00</div>
+        </div>
+        <div class="stat-box" style="grid-column: span 2;">
+            <div class="stat-label">Avg Profit Per Roll (Law of Large Numbers)</div>
+            <div class="stat-value" id="avgProfitDisplay" style="color:#666; font-size:1.2rem;">0.00</div>
+        </div>
+    </div>
+
+    <div class="tally-grid">
+        <div class="tally-box">
+            <div class="tally-label">1s</div>
+            <div class="tally-value" id="tally-1">0</div>
+        </div>
+        <div class="tally-box">
+            <div class="tally-label">2s</div>
+            <div class="tally-value" id="tally-2">0</div>
+        </div>
+        <div class="tally-box">
+            <div class="tally-label">3s</div>
+            <div class="tally-value" id="tally-3">0</div>
+        </div>
+        <div class="tally-box">
+            <div class="tally-label">4s</div>
+            <div class="tally-value" id="tally-4">0</div>
+        </div>
+        <div class="tally-box">
+            <div class="tally-label">5s</div>
+            <div class="tally-value" id="tally-5">0</div>
+        </div>
+        <div class="tally-box">
+            <div class="tally-label">6s</div>
+            <div class="tally-value" id="tally-6">0</div>
+        </div>
+    </div>
+
+    <div class="play-area">
+        <div class="die-display" id="dieDisplay">?</div>
+        <div class="message" id="messageDisplay">Ready to play?</div>
+        
+        <div class="buttons">
+            <button id="rollBtn" onclick="playRound()">Roll Die</button>
+            <button class="btn-reset" onclick="resetGame()">Reset</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Game State
+    let startingBankroll = 100;
+    let bankroll = startingBankroll;
+    let totalRolls = 0;
+    let netProfit = 0;
+    let frequencies = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+    // DOM Elements
+    const bankrollDisplay = document.getElementById('bankrollDisplay');
+    const rollsDisplay = document.getElementById('rollsDisplay');
+    const profitDisplay = document.getElementById('profitDisplay');
+    const avgProfitDisplay = document.getElementById('avgProfitDisplay');
+    const dieDisplay = document.getElementById('dieDisplay');
+    const messageDisplay = document.getElementById('messageDisplay');
+    const rollBtn = document.getElementById('rollBtn');
+
+    function updateStatsUI() {
+        bankrollDisplay.innerText = bankroll.toFixed(2);
+        rollsDisplay.innerText = totalRolls;
+        
+        profitDisplay.innerText = (netProfit > 0 ? "+" : "") + netProfit.toFixed(2);
+        profitDisplay.style.color = netProfit > 0 ? "#2e7d32" : (netProfit < 0 ? "#c62828" : "#333");
+
+        let avgProfit = totalRolls === 0 ? 0 : (netProfit / totalRolls);
+        avgProfitDisplay.innerText = (avgProfit > 0 ? "+" : "") + avgProfit.toFixed(2) + " Points";
+
+        // Update Frequency Tallies
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById(`tally-${i}`).innerText = frequencies[i];
+        }
+    }
+
+    function playRound() {
+        // Disable button during animation
+        rollBtn.disabled = true;
+        dieDisplay.classList.add('die-rolling');
+        dieDisplay.innerText = "🎲";
+        messageDisplay.innerText = "Rolling...";
+        messageDisplay.className = "message";
+
+        // Get Inputs
+        const fee = parseFloat(document.getElementById('fee').value) || 0;
+        const prize = parseFloat(document.getElementById('prize').value) || 0;
+        
+        // Get winning numbers
+        const winCheckboxes = document.querySelectorAll('.win-num:checked');
+        const winningNumbers = Array.from(winCheckboxes).map(cb => parseInt(cb.value));
+
+        // Ensure at least one number is selected
+        if(winningNumbers.length === 0) {
+            alert("Please select at least one winning number!");
+            rollBtn.disabled = false;
+            dieDisplay.classList.remove('die-rolling');
+            dieDisplay.innerText = "?";
+            messageDisplay.innerText = "Ready to play?";
+            return;
+        }
+
+        // Simulate short roll delay
+        setTimeout(() => {
+            dieDisplay.classList.remove('die-rolling');
+
+            // Generate Random Roll (1-6)
+            const result = Math.floor(Math.random() * 6) + 1;
+            dieDisplay.innerText = result;
+
+            // Process Logic
+            totalRolls++;
+            frequencies[result]++; // Update the specific number's tally
+            bankroll -= fee;       // Pay to play
+            netProfit -= fee;      // Subtract fee from profit
+
+            if (winningNumbers.includes(result)) {
+                // Win
+                bankroll += prize;
+                netProfit += prize;
+                const netGain = prize - fee;
+                messageDisplay.innerText = `You rolled a ${result}! Won ${prize} pts (Net: +${netGain}).`;
+                messageDisplay.className = "message win-text";
+            } else {
+                // Lose
+                messageDisplay.innerText = `You rolled a ${result}. Lost ${fee} pts.`;
+                messageDisplay.className = "message lose-text";
+            }
+
+            updateStatsUI();
+            rollBtn.disabled = false;
+
+            // Bankroll check
+            if (bankroll < fee) {
+                messageDisplay.innerText += " Not enough points to play again!";
+                rollBtn.disabled = true;
+            }
+
+        }, 400); // 400ms rolling animation
+    }
+
+    function resetGame() {
+        bankroll = startingBankroll;
+        totalRolls = 0;
+        netProfit = 0;
+        frequencies = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        
+        dieDisplay.innerText = "?";
+        messageDisplay.innerText = "Ready to play?";
+        messageDisplay.className = "message";
+        rollBtn.disabled = false;
+        
+        updateStatsUI();
+    }
+
+    // Initialize UI on load
+    updateStatsUI();
+</script>
+
+</body>
+</html>
